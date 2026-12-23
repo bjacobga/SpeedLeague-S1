@@ -86,5 +86,20 @@
       <SegmentHistory />
     </Segment>
   </Segments>
-  <AutoSplitterSettings />
+  <AutoSplitterSettings>
+    <AutoReset>False</AutoReset>
+    <SetHighPriority>True</SetHighPriority>
+    <SetGameTime>True</SetGameTime>
+    <FileTimeOffset>False</FileTimeOffset>
+    <Splits>
+      <Split>Prologue</Split>
+      <Split>Chapter1</Split>
+      <Split>Chapter2</Split>
+      <Split>Chapter3</Split>
+      <Split>Chapter4</Split>
+      <Split>Chapter5</Split>
+      <Split>Chapter6</Split>
+      <Split>Chapter7</Split>
+    </Splits>
+  </AutoSplitterSettings>
 </Run>

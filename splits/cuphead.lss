@@ -59,5 +59,15 @@
       <SegmentHistory />
     </Segment>
   </Segments>
-  <AutoSplitterSettings />
+  <AutoSplitterSettings>
+    <Version>1.0</Version>
+    <CustomSettings>
+      <Setting id="auto_reset" type="bool">False</Setting>
+      <Setting id="split_boss_completion" type="bool">False</Setting>
+      <Setting id="split_devil_deal" type="bool">False</Setting>
+      <Setting id="split_mausoleum_completion" type="bool">False</Setting>
+      <Setting id="split_tutorial" type="bool">False</Setting>
+      <Setting id="split_kd_contract_cutscene" type="bool">False</Setting>
+    </CustomSettings>
+  </AutoSplitterSettings>
 </Run>

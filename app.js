@@ -128,6 +128,11 @@ async function load() {
   const user = data.session && data.session.user;
   me = user ? (byId(profiles, user.id) || { id: user.id, display_name: 'Unknown', missing: true }) : null;
 }
+// With all six games played, the lowest score doesn't count. Same tie order as the standings view.
+function dropped(id) {
+  const mine = D.board.filter(b => inSeason(b) && b.player_id === id).sort((a, b) => b.points - a.points || a.game_id - b.game_id);
+  return mine[5] || null;
+}
 const inSeason = r => r.season_id === season.id;
 const approvedRuns = () => D.runs.filter(r => r.status === 'approved' && inSeason(r));
 const open = () => { const t = localISO(); return D.seasons.find(x => x.starts_on <= t && t <= x.ends_on); };
@@ -348,9 +353,11 @@ const pages = {
     const pts = (p, g) => D.board.find(b => inSeason(b) && b.player_id === p && b.game_id === g);
     return [title('Standings', seasonLine()), pick, h('br'), standingsTable(),
       st.length > 0 && [h('h2', null, 'Points by game'), table(['Player', ...D.games.map(g => ({ t: g.name, num: true }))], st.map(r =>
-        h('tr', null, td('', player(r.player_id, r.display_name, r.avatar_url)), D.games.map(g => { const b = pts(r.player_id, g.id); return td('num', b ? b.points : '–'); }))))],
+        h('tr', null, td('', player(r.player_id, r.display_name, r.avatar_url)), D.games.map(g => { const b = pts(r.player_id, g.id), out = b && b === dropped(r.player_id); return td(`num ${out ? 'dropped' : ''}`, !b ? '–' : out ? `(${b.points})` : b.points); })))),
+        st.some(r => dropped(r.player_id)) && h('p', { class: 'small muted' }, h('br'), 'A score in parentheses is a player’s lowest and doesn’t count toward their total.')],
       h('h2', null, 'How points work'),
-      h('p', null, 'Your best approved run in each game counts. The top ten score 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Tied players both get the higher points.')];
+      h('p', null, 'Your best approved run in each game earns points. The top ten score 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Tied players both get the higher points.'),
+      h('p', null, 'Your season total adds up your best five games, so if you play all six, your lowest score is left out. You still keep your place on that game’s leaderboard, and nobody else’s points change.')];
   },
 
   games() {
@@ -398,7 +405,7 @@ const pages = {
         const b = D.board.find(x => inSeason(x) && x.game_id === g.id && x.player_id === id), rec = D.board.find(x => inSeason(x) && x.game_id === g.id && x.position === 1);
         const withSplits = [...(rec && rec.player_id !== id ? [{ id: rec.run_id, name: `${rec.display_name} (record)` }] : []), ...runs.slice(-5).reverse().map(r => ({ id: r.id, name: fdate(r.achieved_on, false) }))];
         return h('section', { game: g }, h('h2', null, link(`#/game/${g.slug}`, g.name)),
-          h('p', null, `Best: ${fmt(best)}`, b && `, ${ordinal(b.position)} place, ${plural(b.points, 'point')}`),
+          h('p', null, `Best: ${fmt(best)}`, b && `, ${ordinal(b.position)} place, ${plural(b.points, 'point')}${b === dropped(id) ? ' (not counted, lowest of six)' : ''}`),
           stepChart(runs.map(r => ({ date: r.achieved_on, ms: r.time_ms, pb: r.pb, lines: [fdate(r.achieved_on), r.pb ? 'New personal best' : `${fmt(r.time_ms - Math.min(...runs.slice(0, runs.findIndex(x => x.id === r.id)).map(x => x.time_ms)))} off their best`] })), { label: `${p.display_name}’s ${g.name} times` }),
           pbKey(), h('br'),
           h('details', null, h('summary', null, `All ${plural(runs.length, 'run')}`), runTable(runs.slice().reverse())), h('br'), splitCompare(withSplits));
@@ -432,7 +439,7 @@ const pages = {
         h('p', null, 'LiveSplit files hold your personal best. If this run wasn’t your best, leave the file out and type the time.')),
       sec('faq', 'FAQ',
         h('h3', null, 'Can I submit a run that isn’t my best?'), h('p', null, 'Yes. Every approved run shows on your graph, and only your best one scores.'),
-        h('h3', null, 'Do I have to play all six games?'), h('p', null, 'No, but each game you finish adds points.'),
+        h('h3', null, 'Do I have to play all six games?'), h('p', null, 'No. Your best five games count toward your season total, so you can skip one without losing out. Playing all six gives you a spare in case one goes badly.'),
         h('h3', null, 'Where do I find the game version?'), h('p', null, 'It’s usually on the title screen or in the settings menu. For the NES games, write “US” and your emulator’s name and version.'),
         h('h3', null, 'What does the site know about me?'), h('p', null, 'It shows your Discord name and picture. Discord also shares your email with the login system. Other players can’t see it.'))];
   },
