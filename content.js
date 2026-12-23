@@ -1,4 +1,5 @@
 // Text and per-game details. Edit wording here; app.js holds the code.
+// In a game's rules, put ||double bars|| around a spoiler to hide it until it's clicked.
 window.CONTENT = {
   intro: 'Six games, one year, and a group of friends who have never speedrun before. Pick a game, get through it as fast as you can, and submit your time. Your best run in each game earns points by leaderboard position, and the most points when the season closes wins. You can run every game or just your favorites, as many times as you like.',
   timing: {
@@ -16,7 +17,7 @@ window.CONTENT = {
     'portal': {
       color: '#5aaeff',
       get: 'Buy Portal (the first game) on Steam.',
-      rules: ['Start a new game from Chapter 1. Finish by defeating GLaDOS.', 'No console commands or cheats.', 'Load-removed time is the official time.'],
+      rules: ['Start a new game from Chapter 1. Finish by defeating ||GLaDOS||.', 'No console commands or cheats.', 'Load-removed time is the official time.'],
       setup: 'In LiveSplit, enter “Portal” as the game name, click Activate, then compare against Game Time.'
     },
     'ghostrunner': {
@@ -27,20 +28,20 @@ window.CONTENT = {
     },
     'cuphead': {
       color: '#ff9350',
-      get: 'Buy it on Steam or GOG. The DLC isn’t needed.',
-      rules: ['Start on an empty save slot. Finish by beating the Devil.', 'Fight every boss on Regular. Simple doesn’t award soul contracts, and you need them all to reach the ending.', 'Don’t use anything from the DLC.', 'Load-removed time is the official time.'],
+      get: 'Buy it on Steam. The DLC isn’t needed.',
+      rules: ['Start on an empty save slot. Finish by beating ||the Devil||.', 'Fight Every Boss on Regular', 'Don’t use anything from the DLC.', 'Load-removed time is the official time.'],
       setup: 'In LiveSplit, enter “Cuphead” as the game name, click Activate, then compare against Game Time.'
     },
     'smb3': {
       color: '#f7d14a',
-      get: 'Play the US NES version in the Mesen emulator, using a dump of a cartridge you own. The league can’t provide or link to ROMs.',
-      rules: ['Start from the title screen. Finish by beating Bowser and reaching the princess.', 'Warp whistles are allowed.', 'No save states, rewind, fast-forward or cheats.', 'Real time is the official time.'],
+      get: 'Refer to Discord for emulator setup instructions.',
+      rules: ['Start from the title screen. Finish by beating ||Bowser|| and reaching the end.', 'Warp whistles are allowed.', 'No save states, rewind, fast-forward or cheats.', 'Real time is the official time.'],
       setup: 'Start and split by hand in LiveSplit, compared against Real Time.'
     },
     'punch-out': {
       color: '#8fdc6a',
-      get: 'Play the US NES version in the Mesen emulator, using a dump of a cartridge you own. The Mike Tyson and Mr. Dream versions both work, because the run ends before that fight.',
-      rules: ['Start a new game at Glass Joe. Finish by beating Super Macho Man.', 'No passwords.', 'No save states, rewind, fast-forward or cheats.', 'Real time is the official time.'],
+      get: 'Refer to Discord for emulator setup instructions.',
+      rules: ['Start a new game at Glass Joe. Finish by beating ||Super Macho Man||.', 'No passwords.', 'No save states, rewind, fast-forward or cheats.', 'Real time is the official time.'],
       setup: 'Start and split by hand in LiveSplit, compared against Real Time.'
     }
   },

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Play NES games | SpeedLeague</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<header id="top"><div class="bar"><a class="logo" href="./">SpeedLeague</a><nav aria-label="Main"><a href="./">Back to the league</a></nav></div></header>
+<main id="main">
+<h1>Play NES games</h1>
+<p class="lead">For Super Mario Bros. 3 and Punch-Out!!</p>
+<div id="pick" class="stack">
+  <p>Choose the .nes file you made from your own cartridge. It opens straight from your PC and is never uploaded. The league can’t provide games or link to them.</p>
+  <label>Game file (.nes)<input id="file" type="file" accept=".nes"></label>
+  <div id="msg" aria-live="polite"></div>
+</div>
+<div id="stage" hidden><div id="game"></div></div>
+<p id="loaded" class="muted" hidden></p>
+<h2>Controls</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">NES</th><th scope="col">Keyboard</th></tr></thead>
+<tbody>
+<tr><td>D-pad</td><td>Arrow keys</td></tr><tr><td>A</td><td>X</td></tr><tr><td>B</td><td>Z</td></tr><tr><td>Start</td><td>Enter</td></tr><tr><td>Select</td><td>V</td></tr>
+</tbody></table></div>
+<p><br>USB and Bluetooth controllers work too. Press a button on yours after the game starts. To change any control, move the mouse over the game and click the controller icon.</p>
+<h2>Before a run</h2>
+<ul>
+<li>Click the game once so it receives your key presses.</li>
+<li>Choose a LiveSplit key that the game doesn’t use, such as a number pad key.</li>
+<li>Close other heavy programs and tabs. Closing or reloading this tab ends the run.</li>
+<li>Save states, rewind, fast-forward, slow motion, cheats and turbo buttons are switched off here.</li>
+</ul>
+<p class="small muted"><br>Runs on <a href="https://github.com/EmulatorJS/EmulatorJS" target="_blank" rel="noopener noreferrer">EmulatorJS</a> with the Nestopia core, both free software under the GPL. <a href="emulator/LICENSE">License</a></p>
+</main>
+<script src="play.js"></script>
+</body>
+</html>

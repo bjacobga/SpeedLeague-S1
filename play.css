@@ -1,0 +1,7 @@
+#stage{margin:24px 0 14px}
+#game{width:100%;max-width:900px;aspect-ratio:4/3;margin:0 auto}
+#pick{margin-top:22px;max-width:620px}
+/* These rows in the control menu are switched off for league runs. */
+.sl-off{display:none!important}
+[hidden]{display:none!important}
+#game input[type=range]{min-height:0;height:5px;padding:0;border:0;border-radius:5px}

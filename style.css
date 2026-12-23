@@ -113,3 +113,5 @@ section[id]{scroll-margin-top:90px}
 main>h1+form,main>h1+.note{margin-top:28px}
 .slide .cover{filter:brightness(var(--dim,1));transition:box-shadow .7s,border-color .7s,filter .7s}
 @media(max-width:760px){#top{position:static}.bar{justify-content:space-between;padding-bottom:0}nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}section[id]{scroll-margin-top:16px}}
+.spoiler{font-size:14px;min-height:0;padding:1px 12px;border-radius:4px;background:var(--raise);color:var(--muted);border:1px dashed var(--muted);white-space:normal}
+.spoiler:hover{background:var(--line);color:var(--text)}

@@ -71,6 +71,18 @@ const td = (cls, ...k) => h('td', { class: cls }, ...k);
 const note = (cls, ...k) => h('div', { class: `note ${cls}`, role: cls === 'bad' ? 'alert' : 'status' }, k.map(x => typeof x === 'string' ? h('p', null, x) : x));
 const title = (text, lead) => [h('h1', null, text), lead && h('p', { class: 'lead' }, lead)];
 
+// Turns ||text|| into a bar that shows the text once it's clicked.
+function spoilers(text) {
+  return text.split('||').map((part, i) => {
+    if (i % 2 === 0) return part;
+    const bar = h('button', { type: 'button', class: 'spoiler', 'aria-label': 'Spoiler warning: final boss. Click to reveal.', onclick: () => {
+      const shown = h('span', { tabindex: '-1' }, part);
+      bar.replaceWith(shown); shown.focus();
+    } }, 'Spoiler: click to reveal');
+    return bar;
+  });
+}
+
 function cover(g) {
   // Symmetric pixel sprite seeded by the game's name, shown until cover art exists.
   let seed = 7;
@@ -362,7 +374,7 @@ const pages = {
       recs.length ? stepChart(recs.map(r => ({ date: r.achieved_on, ms: r.time_ms, pb: true, lines: [r.display_name, fdate(r.achieved_on)] })), { label: `${g.name} record over time`, extend: true })
         : h('p', { class: 'muted' }, 'The graph starts with the first approved run.'),
       board.length > 0 && [h('h2', null, 'Splits'), splitCompare(board.slice(0, 8).map(b => ({ id: b.run_id, name: b.display_name })))],
-      info.rules && [h('h2', null, 'Rules'), h('ul', null, info.rules.map(r => h('li', null, r))), h('p', null, link('#/instructions', 'Full rules and setup'))]);
+      info.rules && [h('h2', null, 'Rules'), h('ul', null, info.rules.map(r => h('li', null, spoilers(r)))), h('p', null, link('#/instructions', 'Full rules and setup'))]);
   },
 
   players() {
@@ -409,8 +421,7 @@ const pages = {
             'For Celeste, Portal, Ghostrunner and Cuphead: right-click > Edit Splits, then click Activate next to the autosplitter.']),
           h('li', null, h('strong', null, 'For those same four games, right-click > Compare Against > Game Time. '), 'Without this, your loading screens count against you. SMB3 and Punch-Out!! use Real Time.'),
           h('li', null, 'Test it: play through one loading screen and check that the timer stops. If the autosplitter doesn’t split where our file does, split by hand.'))),
-      sec('games', 'Get and run each game', D.games.map(g => { const i = C.games[g.slug]; return i && h('div', { class: 'guide', game: g }, h('h3', null, g.name), h('p', null, h('strong', null, 'Category: '), g.category), h('p', null, i.get), h('p', null, i.setup), h('ul', null, li(i.rules))); }),
-        h('p', null, 'Mesen is a free NES emulator: ', ext('https://github.com/SourMesen/Mesen2/releases', 'download Mesen'), '. Use its default speed, with rewind, cheats and overclocking off.')),
+      sec('games', 'Get and run each game', D.games.map(g => { const i = C.games[g.slug]; return i && h('div', { class: 'guide', game: g }, h('h3', null, g.name), h('p', null, h('strong', null, 'Category: '), g.category), h('p', null, i.get), h('p', null, i.setup), h('ul', null, i.rules.map(r => h('li', null, spoilers(r))))); })),
       sec('rules', 'League rules', h('h3', null, 'Glitches'), h('ul', null, li(C.glitches)), h('h3', null, 'Pausing a run'), h('ol', null, li(C.pausing)), h('p', null, 'Deaths, retries and bad luck all count. The timer keeps running through them.')),
       sec('obs', 'Record with OBS Studio',
         h('p', null, 'Video is optional but encouraged, especially if you’re going for a record.'),
@@ -422,7 +433,7 @@ const pages = {
       sec('faq', 'FAQ',
         h('h3', null, 'Can I submit a run that isn’t my best?'), h('p', null, 'Yes. Every approved run shows on your graph, and only your best one scores.'),
         h('h3', null, 'Do I have to play all six games?'), h('p', null, 'No, but each game you finish adds points.'),
-        h('h3', null, 'Where do I find the game version?'), h('p', null, 'It’s usually on the title screen or in the settings menu. For the NES games, write “US” and your Mesen version.'),
+        h('h3', null, 'Where do I find the game version?'), h('p', null, 'It’s usually on the title screen or in the settings menu. For the NES games, write “US” and your emulator’s name and version.'),
         h('h3', null, 'What does the site know about me?'), h('p', null, 'It shows your Discord name and picture. Discord also shares your email with the login system. Other players can’t see it.'))];
   },
 
