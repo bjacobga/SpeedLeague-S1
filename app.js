@@ -311,7 +311,7 @@ function carousel() {
   function sync() {
     clearInterval(timer);
     toggle.textContent = paused ? 'Play' : 'Pause';
-    if (!paused && !held) timer = setInterval(() => go(cur + 1), 4500);
+    if (!paused && !held) timer = setInterval(() => go(cur + 1), 3000);
   }
   const wrap = h('div', null, box, h('div', { class: 'ctl' },
     h('button', { type: 'button', class: 'quiet', 'aria-label': 'Previous game', onclick: () => go(cur - 1) }, '←'), name,
