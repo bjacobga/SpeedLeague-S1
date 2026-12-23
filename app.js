@@ -249,9 +249,15 @@ function readLss(xml, timing) {
     return { name: ((nm && nm.textContent.trim()) || 'Split').slice(0, 80), ms: node ? lssTime(node.textContent) : null };
   }).slice(0, 200);
   if (!splits.length || splits[splits.length - 1].ms == null) throw new Error(want === 'GameTime'
-    ? 'This file has no finished Game Time. Check that LiveSplit compares against Game Time, and that you saved your splits after the run.'
-    : 'This file has no finished personal best. Save your splits in LiveSplit after the run, then try again.');
+    ? 'This file has no finished run in Game Time. In LiveSplit, choose Compare Against > Game Time before the run, then Save Splits when you finish.'
+    : 'This file has no finished run in Real Time. In LiveSplit, choose Compare Against > Real Time before the run, then Save Splits when you finish.');
   return splits;
+}
+// Which league game a split file belongs to, or undefined if its name isn't one of ours.
+function lssGame(xml) {
+  const el = new DOMParser().parseFromString(xml, 'application/xml').querySelector('Run > GameName');
+  const plain = t => t.toLowerCase().replace(/^mike tyson.s /, '').replace(/[^a-z0-9]/g, '');
+  return el && D.games.find(g => plain(g.name) === plain(el.textContent));
 }
 // Hidden until asked for. runs: [{id, name}]; the first is the reference order.
 function splitCompare(runs) {
@@ -487,7 +493,7 @@ function runTable(runs, own) {
 
 function runForm(slug, now) {
   let splits = null;
-  const out = h('div'), today = localISO(), read = h('span', { class: 'hint', 'aria-live': 'polite' }), timing = h('span', { class: 'hint' }), fileMsg = h('span', { class: 'hint', 'aria-live': 'polite' });
+  const out = h('div'), today = localISO(), read = h('span', { class: 'hint', 'aria-live': 'polite' }), timing = h('span', { class: 'hint' }), fileMsg = h('div', { class: 'hint', 'aria-live': 'polite' });
   const game = h('select', { required: true }, h('option', { value: '' }, 'Choose a game'), D.games.map(g => h('option', { value: g.id, selected: g.slug === slug }, `${g.name} (${g.category})`)));
   const time = h('input', { required: true, inputmode: 'text', autocomplete: 'off', placeholder: '1:02:03.450' });
   const date = h('input', { type: 'date', required: true, min: now.starts_on, max: today, value: today });
@@ -497,24 +503,32 @@ function runForm(slug, now) {
   const file = h('input', { type: 'file', accept: '.lss' });
   const cur = () => byId(D.games, +game.value);
   const showTime = () => { const ms = parseTime(time.value); read.textContent = ms ? `That’s ${[[Math.floor(ms / 36e5), 'hour'], [Math.floor(ms / 6e4) % 60, 'minute']].filter(x => x[0]).map(x => plural(...x)).concat(`${(ms % 6e4) / 1000} seconds`).join(', ')}.` : 'Use hours:minutes:seconds, like 1:02:03.450 or 45:10.'; };
+  const say = (text, cls) => fileMsg.replaceChildren(cls ? note(cls, text) : text);
+  const showTiming = () => { timing.textContent = cur() ? `Official time: ${C.timing[cur().timing]}` : ''; };
   const readFile = async () => {
-    splits = null; fileMsg.textContent = '';
-    if (!file.files[0]) return;
-    if (!cur()) { file.value = ''; fileMsg.textContent = 'Choose a game first, then add the file.'; return; }
+    splits = null; say('');
+    const picked = file.files[0];
+    if (!picked) return;
+    say('Reading the file…');
     try {
-      if (file.files[0].size > 30e6) throw new Error('That file is over 30 MB.');
-      splits = readLss(await file.files[0].text(), cur().timing);
+      if (picked.size > 30e6) throw new Error('That file is over 30 MB.');
+      const xml = await picked.text(), found = lssGame(xml);
+      if (file.files[0] !== picked) return;
+      if (!cur() && found) { game.value = found.id; showTiming(); }
+      if (!cur()) { say('Now choose a game above, and the site will read this file.', 'bad'); return; }
+      if (found && found.id !== cur().id) throw new Error(`This split file is for ${found.name}, but you chose ${cur().name}.`);
+      splits = readLss(xml, cur().timing);
       time.value = fmt(splits[splits.length - 1].ms); showTime();
-      fileMsg.textContent = `Read ${plural(splits.length, 'split')} and filled in your personal best.`;
-    } catch (e) { file.value = ''; fileMsg.textContent = e.message; }
+      say(`Read ${plural(splits.length, 'split')} from ${picked.name} and filled in ${time.value}.`, 'good');
+    } catch (e) { say(`${picked.name} wasn’t added. ${e.message}`, 'bad'); file.value = ''; }
   };
-  game.addEventListener('change', () => { timing.textContent = cur() ? `Official time: ${C.timing[cur().timing]}` : ''; if (file.files[0]) readFile(); });
+  game.addEventListener('change', () => { showTiming(); if (file.files[0]) readFile(); else say(''); });
   if (cur()) timing.textContent = `Official time: ${C.timing[cur().timing]}`;
   time.addEventListener('input', showTime); file.addEventListener('change', readFile); showTime();
   const send = h('button', { type: 'submit' }, 'Submit run');
   const form = h('form', null,
     h('label', null, 'Game', game, timing),
-    h('label', null, 'LiveSplit file (optional)', file, h('span', { class: 'hint' }, 'Add it only if this run is your personal best, because that’s the run the file holds.'), fileMsg),
+    h('label', null, 'LiveSplit file (optional)', file, h('span', { class: 'hint' }, 'Add it only if this run is your personal best, because that’s the run the file holds.')), fileMsg,
     h('label', null, 'Final time', time, read), h('label', null, 'Date you finished', date), h('label', null, 'Game version', version),
     h('label', null, 'Breaks (leave empty if none)', breaks), h('label', null, 'Video link (optional)', video),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', required: true }), 'I followed the league rules, including the pause and glitch rules.'),

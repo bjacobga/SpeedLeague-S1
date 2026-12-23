@@ -116,3 +116,4 @@ main>h1+form,main>h1+.note{margin-top:28px}
 .spoiler{font-size:14px;min-height:0;padding:1px 12px;border-radius:4px;background:var(--raise);color:var(--muted);border:1px dashed var(--muted);white-space:normal}
 .spoiler:hover{background:var(--line);color:var(--text)}
 td.dropped{color:var(--muted)}
+form .note{margin:0}form>div:empty{display:none}
