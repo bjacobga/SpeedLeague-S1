@@ -357,7 +357,9 @@ const pages = {
         st.some(r => dropped(r.player_id)) && h('p', { class: 'small muted' }, h('br'), 'A score in parentheses is a player’s lowest and doesn’t count toward their total.')],
       h('h2', null, 'How points work'),
       h('p', null, 'Your best approved run in each game earns points. The top ten score 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Tied players both get the higher points.'),
-      h('p', null, 'Your season total adds up your best five games, so if you play all six, your lowest score is left out. You still keep your place on that game’s leaderboard, and nobody else’s points change.')];
+      h('p', null, 'Your season total adds up your best five games, so if you play all six, your lowest score is left out. You still keep your place on that game’s leaderboard, and nobody else’s points change.'),
+      h('p', null, 'If two players tie on points for the season, the higher sixth score wins. If those match too, the player with more 1st places wins.'),
+      h('p', null, 'There will be a cash prize at the end of the season.')];
   },
 
   games() {
@@ -440,6 +442,7 @@ const pages = {
       sec('faq', 'FAQ',
         h('h3', null, 'Can I submit a run that isn’t my best?'), h('p', null, 'Yes. Every approved run shows on your graph, and only your best one scores.'),
         h('h3', null, 'Do I have to play all six games?'), h('p', null, 'No. Your best five games count toward your season total, so you can skip one without losing out. Playing all six gives you a spare in case one goes badly.'),
+        h('h3', null, 'Is there a prize?'), h('p', null, 'Yes, there will be a cash prize at the end of the season.'),
         h('h3', null, 'Where do I find the game version?'), h('p', null, 'It’s usually on the title screen or in the settings menu. For the NES games, write “US” and your emulator’s name and version.'),
         h('h3', null, 'What does the site know about me?'), h('p', null, 'It shows your Discord name and picture. Discord also shares your email with the login system. Other players can’t see it.'))];
   },

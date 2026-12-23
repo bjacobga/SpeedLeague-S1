@@ -1,7 +1,7 @@
 // Text and per-game details. Edit wording here; app.js holds the code.
 // In a game's rules, put ||double bars|| around a spoiler to hide it until it's clicked.
 window.CONTENT = {
-  intro: 'Six games, one year, and a group of friends who have never speedrun before. Pick a game, get through it as fast as you can, and submit your time. Your best run in each game earns points by leaderboard position. Your five best games count toward your total, and the most points when the season closes wins. Run them as many times as you like.',
+  intro: 'Six games, one year, and a group of friends who have never speedrun before. Pick a game, get through it as fast as you can, and submit your time. Your best run in each game earns points by leaderboard position. Your five best games count toward your total, and the most points when the season closes wins. Run each one as many times as you like. There will be a cash prize!',
   timing: {
     real_time: 'Real time',
     load_removed: 'Real time without loads (LiveSplit “Game Time”)',
