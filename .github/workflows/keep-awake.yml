@@ -1,0 +1,33 @@
+# Reads a little public data twice a day so Supabase doesn't pause the free database.
+# It only reads what any visitor can see. A failed run means the database can't be reached.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: '17 11 * * *'   # times are UTC
+    - cron: '43 23 * * *'
+  workflow_dispatch:        # adds a "Run workflow" button
+  push:
+    branches: [main]
+    paths: ['.github/workflows/keep-awake.yml']
+
+permissions: {}
+
+jobs:
+  check-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://nscpjjsclvrmbayxbkte.supabase.co
+      KEY: sb_publishable_orcqHKpaanPyv0Wz-y0PdA_-MQhSvay   # the public key the site already uses
+    steps:
+      - name: Read public tables
+        run: |
+          set -euo pipefail
+          for table in games seasons leaderboard standings record_progression; do
+            curl --fail --silent --show-error --max-time 30 --retry 3 --retry-all-errors \
+              -H "apikey: $KEY" "$URL/rest/v1/$table?select=*&limit=20" -o out.json
+            jq -e 'type == "array"' out.json > /dev/null
+            echo "$table: $(jq length out.json) rows"
+            if [ "$table" = games ]; then jq -e 'length > 0' out.json > /dev/null; fi
+          done
